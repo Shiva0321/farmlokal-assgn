@@ -53,7 +53,7 @@ export const getProducts = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getProductById = asyncHandler(async (req: Request, res: Response) => {
-  const id = parseInt(req.params.id);
+  const id = parseInt(String(req.params.id));
   
   if (isNaN(id)) {
     throw new BadRequestError('Invalid product ID');
