@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import compression from 'compression';
 import { config } from './config/env';
 import { initializeDatabase, createTables } from './config/database';
-import { initializeRedis, closeRedis } from './config/redis';
+import { initializeRedis, closeRedis, isRedisAvailable } from './config/redis';
 import { logger } from './utils/logger';
 import { errorHandler, notFoundHandler } from './middleware/error-handler';
 import { requestLogger } from './middleware/request-logger';
@@ -64,16 +64,21 @@ app.use(errorHandler);
 const validateConnections = async (): Promise<void> => {
   const errors: string[] = [];
 
-  // Validate Redis connection
-  try {
-    const redis = (await import('./config/redis')).getRedisClient();
-    await redis.ping();
-    logger.info('✓ Redis connection validated');
-  } catch (error) {
-    errors.push(`Redis connection failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  // Validate Redis connection (optional)
+  if (isRedisAvailable()) {
+    try {
+      const redis = (await import('./config/redis')).getRedisClient();
+      await redis.ping();
+      logger.info('✓ Redis connection validated');
+    } catch (error) {
+      logger.warn(`Redis validation failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      logger.warn('Continuing without Redis - using memory store for rate limiting');
+    }
+  } else {
+    logger.warn('Redis not available - using memory store for rate limiting');
   }
 
-  // Validate Database connection
+  // Validate Database connection (required)
   try {
     const pool = (await import('./config/database')).pool;
     const connection = await pool.getConnection();
@@ -94,7 +99,7 @@ const validateConnections = async (): Promise<void> => {
 // ==================== Server Startup ====================
 const startServer = async (): Promise<void> => {
   try {
-    // Initialize Redis
+    // Initialize Redis (optional - continues without it if unavailable)
     logger.info('Initializing Redis connection...');
     await initializeRedis();
 
@@ -114,6 +119,11 @@ const startServer = async (): Promise<void> => {
       logger.info(`🚀 Server is running on port ${config.port}`);
       logger.info(`📍 Environment: ${config.nodeEnv}`);
       logger.info(`📡 API available at http://localhost:${config.port}/api`);
+      if (isRedisAvailable()) {
+        logger.info('✓ Redis caching enabled');
+      } else {
+        logger.info('⚠ Redis unavailable - using memory store (may impact performance)');
+      }
     });
   } catch (error) {
     logger.error('Failed to start server:', error);

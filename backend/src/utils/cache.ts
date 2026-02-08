@@ -1,4 +1,4 @@
-import { getRedisClient } from '../config/redis';
+import { getRedisClient, isRedisAvailable } from '../config/redis';
 import { logger } from './logger';
 
 export interface CacheService {
@@ -14,6 +14,9 @@ class RedisCacheService implements CacheService {
   private defaultTtl: number = 300; // 5 minutes
 
   async get<T>(key: string): Promise<T | null> {
+    if (!isRedisAvailable()) {
+      return null;
+    }
     try {
       const redis = getRedisClient();
       const data = await redis.get(key);
@@ -28,6 +31,9 @@ class RedisCacheService implements CacheService {
   }
 
   async set<T>(key: string, value: T, ttlSeconds?: number): Promise<void> {
+    if (!isRedisAvailable()) {
+      return;
+    }
     try {
       const redis = getRedisClient();
       const ttl = ttlSeconds || this.defaultTtl;
@@ -38,6 +44,9 @@ class RedisCacheService implements CacheService {
   }
 
   async del(key: string): Promise<void> {
+    if (!isRedisAvailable()) {
+      return;
+    }
     try {
       const redis = getRedisClient();
       await redis.del(key);
@@ -47,6 +56,9 @@ class RedisCacheService implements CacheService {
   }
 
   async delPattern(pattern: string): Promise<void> {
+    if (!isRedisAvailable()) {
+      return;
+    }
     try {
       const redis = getRedisClient();
       let cursor: string = '0';
@@ -63,6 +75,9 @@ class RedisCacheService implements CacheService {
   }
 
   async exists(key: string): Promise<boolean> {
+    if (!isRedisAvailable()) {
+      return false;
+    }
     try {
       const redis = getRedisClient();
       return (await redis.exists(key)) === 1;
@@ -74,6 +89,9 @@ class RedisCacheService implements CacheService {
 
   // Set if not exists - useful for distributed locks
   async setNX(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+    if (!isRedisAvailable()) {
+      return false;
+    }
     try {
       const redis = getRedisClient();
       const result = await redis.setNX(key, value);
