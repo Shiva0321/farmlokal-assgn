@@ -43,7 +43,7 @@ services:
   mysql:
     image: mysql:8.0
     ports:
-      - "3306:3306"
+      - "3307:3306"  # Changed to 3307 to avoid conflict with local MySQL
     environment:
       - MYSQL_ROOT_PASSWORD=root_password
       - MYSQL_DATABASE=farmlokal

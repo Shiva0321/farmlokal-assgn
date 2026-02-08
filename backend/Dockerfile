@@ -24,14 +24,16 @@ WORKDIR /app
 COPY package*.json ./
 
 # Install production dependencies only
-RUN npm ci --only=production
+RUN npm ci --omit=dev
 
 # Copy built files
 COPY --from=builder /app/dist ./dist
 
-# Create non-root user
+# Create non-root user and logs directory
 RUN addgroup -g 1001 -S nodejs \
-    && adduser -S nodejs -u 1001
+    && adduser -S nodejs -u 1001 \
+    && mkdir -p logs \
+    && chown nodejs:nodejs logs
 
 USER nodejs
 

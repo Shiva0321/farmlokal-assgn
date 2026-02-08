@@ -6,9 +6,10 @@ import { ShoppingCart, Package } from 'lucide-react';
 
 interface ProductCardProps {
   product: Product;
+  onClick?: (product: Product) => void;
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, onClick }: ProductCardProps) {
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('en-IN', {
       style: 'currency',
@@ -19,8 +20,18 @@ export default function ProductCard({ product }: ProductCardProps) {
   const isLowStock = product.stock < 20;
   const isOutOfStock = product.stock === 0;
 
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!isOutOfStock) {
+      alert(`✅ Added "${product.name}" to cart!`);
+    }
+  };
+
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-200 group">
+    <div 
+      onClick={() => onClick?.(product)}
+      className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-200 group cursor-pointer"
+    >
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
         <Image
@@ -74,6 +85,7 @@ export default function ProductCard({ product }: ProductCardProps) {
 
         {/* Add to Cart Button */}
         <button
+          onClick={handleAddToCart}
           disabled={isOutOfStock}
           className="mt-3 w-full py-2 px-4 bg-green-600 hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-medium rounded-lg flex items-center justify-center gap-2 transition-colors"
         >

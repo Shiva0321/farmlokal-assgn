@@ -132,6 +132,67 @@ function generateStock(): number {
   return Math.floor(Math.random() * 500) + 10;
 }
 
+// Get category-specific image URL
+function getCategoryImageUrl(category: string, index: number): string {
+  // Use real product images for each category
+  const categoryImages: Record<string, string[]> = {
+    'Milk & Dairy': [
+      'https://images.unsplash.com/photo-1563636619-e9143da7973b',
+      'https://images.unsplash.com/photo-1550583724-b2692b85b150',
+      'https://images.unsplash.com/photo-1628088062854-d1870b4553da',
+    ],
+    'Fresh Vegetables': [
+      'https://images.unsplash.com/photo-1540420773420-3366772f4999',
+      'https://images.unsplash.com/photo-1597362925123-77861d3fbac7',
+      'https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c',
+    ],
+    'Fresh Fruits': [
+      'https://images.unsplash.com/photo-1619566636858-adf3ef46400b',
+      'https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea',
+      'https://images.unsplash.com/photo-1610832958506-aa56368176cf',
+    ],
+    'Groceries': [
+      'https://images.unsplash.com/photo-1604719312566-8912e9227c6a',
+      'https://images.unsplash.com/photo-1543168256-418811576931',
+      'https://images.unsplash.com/photo-1586201375761-83865001e31c',
+    ],
+    'Organic Products': [
+      'https://images.unsplash.com/photo-1488459716781-31db52582fe9',
+      'https://images.unsplash.com/photo-1542838132-92c53300491e',
+      'https://images.unsplash.com/photo-1576045057995-568f588f82fb',
+    ],
+    'Farm Fresh Eggs': [
+      'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f',
+      'https://images.unsplash.com/photo-1569288063643-5d29ad64df09',
+      'https://images.unsplash.com/photo-1506976785307-8732e854ad03',
+    ],
+    'Honey & Jaggery': [
+      'https://images.unsplash.com/photo-1587049352846-4a222e784d38',
+      'https://images.unsplash.com/photo-1558642084-fd07fae5282e',
+      'https://images.unsplash.com/photo-1471943311424-646960669fbc',
+    ],
+    'Grains & Pulses': [
+      'https://images.unsplash.com/photo-1586201375761-83865001e31c',
+      'https://images.unsplash.com/photo-1608797178974-15b35a64ede9',
+      'https://images.unsplash.com/photo-1596797038530-2c107229654b',
+    ],
+    'Spices & Herbs': [
+      'https://images.unsplash.com/photo-1596040033229-a0b3e46d67e6',
+      'https://images.unsplash.com/photo-1506368249639-73a05d6f6488',
+      'https://images.unsplash.com/photo-1555507036-ab1f4038808a',
+    ],
+    'Cooking Oils': [
+      'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5',
+      'https://images.unsplash.com/photo-1608000920686-0062ff2d8533',
+      'https://images.unsplash.com/photo-1615485290382-441e4d049cb5',
+    ],
+  };
+  
+  const images = categoryImages[category] || ['https://images.unsplash.com/photo-1505253758473-96b7015fcd40'];
+  const imageIndex = index % images.length;
+  return `${images[imageIndex]}?w=400&h=300&fit=crop&q=80`;
+}
+
 // Generate product data
 function generateProduct(index: number): {
   name: string;
@@ -159,7 +220,7 @@ function generateProduct(index: number): {
     price: generatePrice(category),
     category,
     stock: generateStock(),
-    imageUrl: `https://picsum.photos/seed/${index}/400/300`,
+    imageUrl: getCategoryImageUrl(category, index),
   };
 }
 
@@ -191,7 +252,7 @@ async function seedProducts(totalProducts: number, batchSize: number = 1000): Pr
     const placeholders = products.map(() => '(?, ?, ?, ?, ?, ?)').join(', ');
     const flatValues = values.flat();
 
-    await pool.execute(
+    await pool.query(
       `INSERT INTO products (name, description, price, category, stock, image_url) VALUES ${placeholders}`,
       flatValues
     );
@@ -215,7 +276,7 @@ async function main(): Promise<void> {
   
   try {
     // Check current count
-    const [rows] = await pool.execute<any>('SELECT COUNT(*) as count FROM products');
+    const [rows] = await pool.query<any>('SELECT COUNT(*) as count FROM products');
     const currentCount = rows[0].count;
 
     if (currentCount >= targetCount) {
@@ -226,14 +287,14 @@ async function main(): Promise<void> {
     // Ask to truncate if there are existing products
     if (currentCount > 0) {
       logger.info(`Found ${currentCount} existing products. Truncating table...`);
-      await pool.execute('TRUNCATE TABLE products');
+      await pool.query('TRUNCATE TABLE products');
     }
 
     // Seed products
     await seedProducts(targetCount);
     
     // Verify count
-    const [verifyRows] = await pool.execute<any>('SELECT COUNT(*) as count FROM products');
+    const [verifyRows] = await pool.query<any>('SELECT COUNT(*) as count FROM products');
     logger.info(`Final product count: ${verifyRows[0].count}`);
 
     process.exit(0);

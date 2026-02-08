@@ -15,7 +15,7 @@ const pool = mysql.createPool({
   enableKeepAlive: true,
   keepAliveInitialDelay: 10000,
   // Performance optimizations
-  namedPlaceholders: true,
+  namedPlaceholders: false,
   decimalNumbers: true,
   supportBigNumbers: true,
   bigNumberStrings: false,

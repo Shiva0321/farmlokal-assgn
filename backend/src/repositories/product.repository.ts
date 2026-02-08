@@ -10,6 +10,21 @@ interface CountRow extends RowDataPacket {
 
 class ProductRepository {
   /**
+   * Map camelCase field names to snake_case column names
+   */
+  private mapSortByToColumn(sortBy: string): string {
+    const mapping: Record<string, string> = {
+      'createdAt': 'created_at',
+      'updatedAt': 'updated_at',
+      'imageUrl': 'image_url',
+      'price': 'price',
+      'name': 'name',
+      'category': 'category'
+    };
+    return mapping[sortBy] || sortBy;
+  }
+
+  /**
    * Get products with cursor-based pagination, filters, and sorting
    * Optimized for 1M+ records with proper indexing
    */
@@ -19,6 +34,7 @@ class ProductRepository {
   ): Promise<{ products: Product[]; total: number; hasMore: boolean }> {
     const { cursor, limit, sortBy, sortOrder } = pagination;
     const params: (string | number)[] = [];
+    const dbSortColumn = this.mapSortByToColumn(sortBy);
     
     // Build WHERE clause
     let whereClause = 'WHERE 1=1';
@@ -49,14 +65,14 @@ class ProductRepository {
       const cursorData = this.decodeCursor(cursor);
       if (cursorData) {
         const operator = sortOrder === 'asc' ? '>' : '<';
-        whereClause += ` AND (${sortBy} ${operator} ? OR (${sortBy} = ? AND id ${operator} ?))`;
+        whereClause += ` AND (${dbSortColumn} ${operator} ? OR (${dbSortColumn} = ? AND id ${operator} ?))`;
         params.push(cursorData.sortValue, cursorData.sortValue, cursorData.id);
       }
     }
 
     // Build ORDER BY clause (ensure deterministic ordering with id)
     const orderDirection = sortOrder.toUpperCase();
-    const orderClause = `ORDER BY ${sortBy} ${orderDirection}, id ${orderDirection}`;
+    const orderClause = `ORDER BY ${dbSortColumn} ${orderDirection}, id ${orderDirection}`;
 
     // Fetch one extra to determine if there are more results
     const fetchLimit = limit + 1;
@@ -74,7 +90,7 @@ class ProductRepository {
     logger.debug(`Executing query: ${query}`);
     logger.debug(`Params: ${JSON.stringify(params)}`);
 
-    const [rows] = await pool.execute<ProductRow[]>(query, params);
+    const [rows] = await pool.query<ProductRow[]>(query, params);
 
     // Get total count (with caching for filters)
     const countParams = params.slice(0, -1); // Remove limit param
@@ -92,7 +108,7 @@ class ProductRepository {
    */
   private async getFilteredCount(whereClause: string, params: (string | number)[]): Promise<number> {
     const countQuery = `SELECT COUNT(*) as total FROM products ${whereClause}`;
-    const [countResult] = await pool.execute<CountRow[]>(countQuery, params);
+    const [countResult] = await pool.query<CountRow[]>(countQuery, params);
     return countResult[0].total;
   }
 
@@ -100,7 +116,7 @@ class ProductRepository {
    * Get a single product by ID
    */
   async findById(id: number): Promise<Product | null> {
-    const [rows] = await pool.execute<ProductRow[]>(
+    const [rows] = await pool.query<ProductRow[]>(
       `SELECT id, name, description, price, category, stock, image_url as imageUrl, created_at as createdAt, updated_at as updatedAt
        FROM products WHERE id = ?`,
       [id]
@@ -112,7 +128,7 @@ class ProductRepository {
    * Get all categories (for filters)
    */
   async getCategories(): Promise<string[]> {
-    const [rows] = await pool.execute<RowDataPacket[]>(
+    const [rows] = await pool.query<RowDataPacket[]>(
       'SELECT DISTINCT category FROM products ORDER BY category'
     );
     return rows.map((row) => row.category);
@@ -122,7 +138,7 @@ class ProductRepository {
    * Create a product (for seeding)
    */
   async create(product: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>): Promise<number> {
-    const [result] = await pool.execute<ResultSetHeader>(
+    const [result] = await pool.query<ResultSetHeader>(
       `INSERT INTO products (name, description, price, category, stock, image_url)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [product.name, product.description, product.price, product.category, product.stock, product.imageUrl]
@@ -148,7 +164,7 @@ class ProductRepository {
     const placeholders = products.map(() => '(?, ?, ?, ?, ?, ?)').join(', ');
     const flatValues = values.flat();
 
-    const [result] = await pool.execute<ResultSetHeader>(
+    const [result] = await pool.query<ResultSetHeader>(
       `INSERT INTO products (name, description, price, category, stock, image_url) VALUES ${placeholders}`,
       flatValues
     );
@@ -160,7 +176,7 @@ class ProductRepository {
    * Get product count
    */
   async count(): Promise<number> {
-    const [rows] = await pool.execute<CountRow[]>('SELECT COUNT(*) as total FROM products');
+    const [rows] = await pool.query<CountRow[]>('SELECT COUNT(*) as total FROM products');
     return rows[0].total;
   }
 
@@ -189,7 +205,7 @@ class ProductRepository {
    * Delete all products (for testing/reseeding)
    */
   async deleteAll(): Promise<void> {
-    await pool.execute('TRUNCATE TABLE products');
+    await pool.query('TRUNCATE TABLE products');
   }
 }
 

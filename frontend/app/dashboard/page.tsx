@@ -177,28 +177,7 @@ export default function DashboardPage() {
         )}
       </div>
 
-      {/* Tech Stack */}
-      <div className="mt-8 bg-gradient-to-br from-gray-900 to-gray-800 rounded-xl p-6 text-white">
-        <h2 className="text-lg font-semibold mb-4">Tech Stack</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-white/10 rounded-lg p-4">
-            <p className="font-medium">Backend</p>
-            <p className="text-sm text-gray-300 mt-1">Node.js + Express + TypeScript</p>
-          </div>
-          <div className="bg-white/10 rounded-lg p-4">
-            <p className="font-medium">Database</p>
-            <p className="text-sm text-gray-300 mt-1">MySQL with optimized indexes</p>
-          </div>
-          <div className="bg-white/10 rounded-lg p-4">
-            <p className="font-medium">Caching</p>
-            <p className="text-sm text-gray-300 mt-1">Redis for tokens & data</p>
-          </div>
-          <div className="bg-white/10 rounded-lg p-4">
-            <p className="font-medium">Frontend</p>
-            <p className="text-sm text-gray-300 mt-1">Next.js + Tailwind CSS</p>
-          </div>
-        </div>
-      </div>
+
     </div>
   );
 }
