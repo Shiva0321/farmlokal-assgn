@@ -1,0 +1,71 @@
+services:
+  # Backend API Service
+  - type: web
+    name: farmlokal-api
+    env: node
+    region: singapore
+    plan: free
+    buildCommand: cd backend && npm install && npm run build
+    startCommand: cd backend && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3001
+      - key: DB_HOST
+        fromDatabase:
+          name: farmlokal-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: farmlokal-db
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: farmlokal-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: farmlokal-db
+          property: password
+      - key: DB_NAME
+        fromDatabase:
+          name: farmlokal-db
+          property: database
+      - key: REDIS_HOST
+        fromService:
+          type: redis
+          name: farmlokal-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: redis
+          name: farmlokal-redis
+          property: port
+      - key: OAUTH_TOKEN_URL
+        sync: false
+      - key: OAUTH_CLIENT_ID
+        value: farmlokal-client
+      - key: OAUTH_CLIENT_SECRET
+        generateValue: true
+      - key: RATE_LIMIT_WINDOW_MS
+        value: 60000
+      - key: RATE_LIMIT_MAX_REQUESTS
+        value: 100
+
+  # Redis Cache Service
+  - type: redis
+    name: farmlokal-redis
+    region: singapore
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+databases:
+  # MySQL Database
+  - name: farmlokal-db
+    region: singapore
+    plan: free
+    databaseName: farmlokal
+    user: farmlokal_user
