@@ -3,7 +3,6 @@ import { authService } from '../services/auth.service';
 import { UnauthorizedError } from './error-handler';
 import { logger } from '../utils/logger';
 
-// Middleware to verify OAuth2 token
 export const authMiddleware = async (
   req: Request,
   _res: Response,
@@ -18,21 +17,18 @@ export const authMiddleware = async (
 
     const token = authHeader.substring(7);
     
-    // Verify the token
     const isValid = await authService.verifyToken(token);
     
     if (!isValid) {
       throw new UnauthorizedError('Invalid or expired token');
     }
 
-    // Token is valid, continue
     next();
   } catch (error) {
     next(error);
   }
 };
 
-// Optional auth middleware - doesn't fail if no token
 export const optionalAuthMiddleware = async (
   req: Request,
   _res: Response,
@@ -52,7 +48,6 @@ export const optionalAuthMiddleware = async (
     
     next();
   } catch (error) {
-    // Log but don't fail
     logger.warn('Optional auth failed:', error);
     next();
   }

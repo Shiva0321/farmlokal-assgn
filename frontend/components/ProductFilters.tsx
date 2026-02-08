@@ -24,7 +24,6 @@ export default function ProductFilters({
   const [searchValue, setSearchValue] = useState(filters.search || '');
   const [localFilters, setLocalFilters] = useState<FiltersType>(filters);
 
-  // Debounced search
   useEffect(() => {
     const timer = setTimeout(() => {
       if (searchValue !== filters.search) {
@@ -59,9 +58,7 @@ export default function ProductFilters({
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 mb-6">
-      {/* Top row - Search & Sort */}
       <div className="flex flex-col sm:flex-row gap-4">
-        {/* Search */}
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
           <input
@@ -81,7 +78,6 @@ export default function ProductFilters({
           )}
         </div>
 
-        {/* Sort */}
         <div className="relative min-w-[180px]">
           <select
             value={`${pagination.sortBy}-${pagination.sortOrder}`}
@@ -98,7 +94,6 @@ export default function ProductFilters({
           <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
         </div>
 
-        {/* Filter toggle */}
         <button
           onClick={() => setIsFilterOpen(!isFilterOpen)}
           className={clsx(
@@ -116,7 +111,6 @@ export default function ProductFilters({
         </button>
       </div>
 
-      {/* Expanded filters */}
       {isFilterOpen && (
         <div className="mt-4 pt-4 border-t border-gray-200">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

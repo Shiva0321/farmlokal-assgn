@@ -18,7 +18,7 @@ export class CircuitBreaker {
     this.name = name;
     this.options = {
       failureThreshold: options?.failureThreshold || 5,
-      resetTimeout: options?.resetTimeout || 30000, // 30 seconds
+      resetTimeout: options?.resetTimeout || 30000,
       halfOpenRequests: options?.halfOpenRequests || 3,
     };
     this.state = {
@@ -31,16 +31,12 @@ export class CircuitBreaker {
   }
 
   async execute<T>(fn: () => Promise<T>): Promise<T> {
-    // Check if circuit is OPEN
     if (this.state.state === 'OPEN') {
       if (Date.now() < this.state.nextAttempt) {
-        logger.warn(`Circuit breaker ${this.name} is OPEN. Request blocked.`);
         throw new Error(`Circuit breaker ${this.name} is OPEN`);
       }
-      // Transition to HALF_OPEN
       this.state.state = 'HALF_OPEN';
       this.state.successes = 0;
-      logger.info(`Circuit breaker ${this.name} transitioning to HALF_OPEN`);
     }
 
     try {
@@ -63,7 +59,6 @@ export class CircuitBreaker {
         logger.info(`Circuit breaker ${this.name} is now CLOSED`);
       }
     } else {
-      // Reset failure count on success in CLOSED state
       this.state.failures = 0;
     }
   }
@@ -73,13 +68,10 @@ export class CircuitBreaker {
     this.state.lastFailureTime = Date.now();
 
     if (this.state.state === 'HALF_OPEN') {
-      // Immediately open circuit on failure in HALF_OPEN state
       this.tripCircuit();
     } else if (this.state.failures >= this.options.failureThreshold) {
       this.tripCircuit();
     }
-
-    logger.warn(`Circuit breaker ${this.name} failure count: ${this.state.failures}`);
   }
 
   private tripCircuit(): void {

@@ -6,67 +6,49 @@ import { OAuthToken } from '../types';
 
 const TOKEN_CACHE_KEY = 'oauth:access_token';
 const TOKEN_LOCK_KEY = 'oauth:token_lock';
-const TOKEN_LOCK_TTL = 10; // 10 seconds
+const TOKEN_LOCK_TTL = 10;
 
 class AuthService {
   private refreshPromise: Promise<OAuthToken> | null = null;
 
-  /**
-   * Get a valid access token.
-   * Uses Redis caching and prevents concurrent token fetches.
-   */
   async getAccessToken(): Promise<string> {
-    // Try to get token from cache
     const cachedToken = await cacheService.get<OAuthToken>(TOKEN_CACHE_KEY);
     
     if (cachedToken && cachedToken.expiresAt > Date.now() + 60000) {
-      // Token exists and is valid for at least 1 more minute
       return cachedToken.accessToken;
     }
 
-    // Token needs refresh - use lock to prevent concurrent fetches
     return this.refreshTokenWithLock();
   }
 
-  /**
-   * Refresh token with distributed lock to prevent concurrent fetches
-   */
   private async refreshTokenWithLock(): Promise<string> {
-    // Check if there's already a refresh in progress (local)
     if (this.refreshPromise) {
       const token = await this.refreshPromise;
       return token.accessToken;
     }
 
-    // Try to acquire distributed lock
     const lockAcquired = await cacheService.setNX(TOKEN_LOCK_KEY, '1', TOKEN_LOCK_TTL);
 
     if (!lockAcquired) {
-      // Another instance is refreshing, wait and retry
-      logger.info('Another instance is refreshing token, waiting...');
       await this.sleep(1000);
       return this.getAccessToken();
     }
 
     try {
-      // Double-check cache after acquiring lock
       const cachedToken = await cacheService.get<OAuthToken>(TOKEN_CACHE_KEY);
       if (cachedToken && cachedToken.expiresAt > Date.now() + 60000) {
         return cachedToken.accessToken;
       }
 
-      // Fetch new token
       this.refreshPromise = this.fetchNewToken();
       const token = await this.refreshPromise;
       
-      // Cache the token
       await cacheService.set(
         TOKEN_CACHE_KEY,
         token,
-        token.expiresIn - 60 // Cache for slightly less than expiry
+        token.expiresIn - 60
       );
 
-      logger.info('Successfully fetched and cached new access token');
       return token.accessToken;
     } finally {
       this.refreshPromise = null;
@@ -74,12 +56,7 @@ class AuthService {
     }
   }
 
-  /**
-   * Fetch new token from OAuth provider
-   */
   private async fetchNewToken(): Promise<OAuthToken> {
-    logger.info('Fetching new OAuth token...');
-
     try {
       const response = await axios.post(
         config.oauth.tokenUrl,

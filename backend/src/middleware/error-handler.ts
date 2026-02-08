@@ -21,7 +21,6 @@ export class ApiError extends Error implements AppError {
   }
 }
 
-// Common error types
 export class BadRequestError extends ApiError {
   constructor(message: string = 'Bad Request') {
     super(400, message, 'BAD_REQUEST');
@@ -64,7 +63,6 @@ export class ServiceUnavailableError extends ApiError {
   }
 }
 
-// Centralized error handler middleware
 export const errorHandler = (
   err: AppError,
   req: Request,
@@ -75,7 +73,6 @@ export const errorHandler = (
   const message = err.message || 'Internal Server Error';
   const code = err.code || 'INTERNAL_ERROR';
 
-  // Log error details
   logger.error({
     message: err.message,
     code,
@@ -86,7 +83,6 @@ export const errorHandler = (
     requestId: req.requestId,
   });
 
-  // Send error response
   res.status(statusCode).json({
     success: false,
     error: {

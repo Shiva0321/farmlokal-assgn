@@ -32,7 +32,6 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
       onClick={() => onClick?.(product)}
       className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow duration-200 group cursor-pointer"
     >
-      {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
         <Image
           src={product.imageUrl}
@@ -42,12 +41,10 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
         />
         
-        {/* Category Badge */}
         <span className="absolute top-2 left-2 px-2 py-1 text-xs font-medium bg-white/90 backdrop-blur-sm rounded-full text-gray-700">
           {product.category}
         </span>
 
-        {/* Stock indicator */}
         {isOutOfStock && (
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
             <span className="px-3 py-1 bg-red-500 text-white text-sm font-medium rounded-full">
@@ -57,19 +54,15 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
         )}
       </div>
 
-      {/* Content */}
       <div className="p-4">
-        {/* Name */}
         <h3 className="font-semibold text-gray-900 line-clamp-1 group-hover:text-green-600 transition-colors">
           {product.name}
         </h3>
         
-        {/* Description */}
         <p className="mt-1 text-sm text-gray-500 line-clamp-2">
           {product.description}
         </p>
 
-        {/* Price & Stock */}
         <div className="mt-3 flex items-center justify-between">
           <span className="text-lg font-bold text-green-600">
             {formatPrice(product.price)}
@@ -83,7 +76,6 @@ export default function ProductCard({ product, onClick }: ProductCardProps) {
           </div>
         </div>
 
-        {/* Add to Cart Button */}
         <button
           onClick={handleAddToCart}
           disabled={isOutOfStock}

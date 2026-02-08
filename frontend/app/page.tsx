@@ -34,7 +34,6 @@ export default function Home() {
 
   const { addToast } = useUIStore();
 
-  // Fetch products
   const fetchProducts = useCallback(async (append = false) => {
     setLoading(true);
     setError(null);
@@ -63,7 +62,6 @@ export default function Home() {
     }
   }, [filters, pagination, nextCursor]);
 
-  // Fetch categories
   const fetchCategories = useCallback(async () => {
     try {
       const result = await productApi.getCategories();
@@ -75,23 +73,19 @@ export default function Home() {
     }
   }, []);
 
-  // Initial load
   useEffect(() => {
     fetchProducts();
     fetchCategories();
   }, []);
 
-  // Refetch when filters or pagination changes
   useEffect(() => {
     fetchProducts();
   }, [filters, pagination]);
 
-  // Handle filter changes
   const handleFiltersChange = (newFilters: FiltersType) => {
     setFilters(newFilters);
   };
 
-  // Handle sort changes
   const handleSortChange = (sortBy: string, sortOrder: string) => {
     setPagination({
       ...pagination,
@@ -100,7 +94,6 @@ export default function Home() {
     });
   };
 
-  // Handle load more
   const handleLoadMore = () => {
     if (!isLoading && hasMore) {
       fetchProducts(true);
@@ -109,9 +102,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section */}
       <section className="relative bg-gradient-to-br from-green-600 to-green-700 text-white py-16 overflow-hidden">
-        {/* Background Image */}
         <div 
           className="absolute inset-0 opacity-30"
           style={{
@@ -131,7 +122,6 @@ export default function Home() {
             </p>
           </div>
 
-          {/* Stats */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
             <div className="bg-white/10 backdrop-blur-sm rounded-lg p-4 text-center">
               <ShoppingBag className="w-8 h-8 mx-auto mb-2" />
@@ -157,9 +147,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Products Section */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Filters */}
         <ProductFilters
           categories={categories}
           onFiltersChange={handleFiltersChange}
@@ -167,7 +155,6 @@ export default function Home() {
           totalCount={totalCount}
         />
 
-        {/* Error State */}
         {error && !isLoading && products.length === 0 && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center mb-6">
             <p className="text-red-600">{error}</p>
@@ -180,12 +167,10 @@ export default function Home() {
           </div>
         )}
 
-        {/* Loading State (initial) */}
         {isLoading && products.length === 0 && (
           <Loading message="Loading products..." />
         )}
 
-        {/* Product Grid */}
         <ProductGrid
           products={products}
           isLoading={isLoading && products.length > 0}

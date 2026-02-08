@@ -87,7 +87,6 @@ class RedisCacheService implements CacheService {
     }
   }
 
-  // Set if not exists - useful for distributed locks
   async setNX(key: string, value: string, ttlSeconds: number): Promise<boolean> {
     if (!isRedisAvailable()) {
       return false;

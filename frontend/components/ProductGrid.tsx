@@ -39,7 +39,6 @@ export default function ProductGrid({
 
   return (
     <div>
-      {/* Product Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {products.map((product) => (
           <ProductCard 
@@ -50,7 +49,6 @@ export default function ProductGrid({
         ))}
       </div>
 
-      {/* Product Detail Modal */}
       {selectedProduct && (
         <ProductModal
           product={selectedProduct}
@@ -59,14 +57,12 @@ export default function ProductGrid({
         />
       )}
 
-      {/* Loading indicator */}
       {isLoading && (
         <div className="flex justify-center py-8">
           <Loader2 className="w-8 h-8 animate-spin text-green-600" />
         </div>
       )}
 
-      {/* Load More Button */}
       {!isLoading && hasMore && (
         <div className="flex justify-center mt-8">
           <button
@@ -78,7 +74,6 @@ export default function ProductGrid({
         </div>
       )}
 
-      {/* End of results */}
       {!isLoading && !hasMore && products.length > 0 && (
         <div className="text-center py-8 text-gray-500">
           You&apos;ve reached the end of the list

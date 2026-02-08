@@ -81,3 +81,6 @@ Desktop.ini
 .npm/
 .eslintcache
 .node_repl_history
+
+# Documentation
+*.md

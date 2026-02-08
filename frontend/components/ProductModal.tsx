@@ -57,20 +57,17 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
 
   return (
     <>
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 animate-fadeIn"
         onClick={onClose}
       />
 
-      {/* Modal */}
       <div className="fixed inset-0 z-50 overflow-y-auto">
         <div className="flex min-h-full items-center justify-center p-4">
           <div
             className="relative bg-white rounded-2xl shadow-2xl max-w-4xl w-full mx-auto overflow-hidden animate-slideUp"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close Button */}
             <button
               onClick={onClose}
               className="absolute top-4 right-4 z-10 p-2 bg-white/90 backdrop-blur-sm rounded-full hover:bg-gray-100 transition-colors shadow-lg"
@@ -79,7 +76,6 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
             </button>
 
             <div className="grid md:grid-cols-2 gap-6 p-6">
-              {/* Left: Image */}
               <div className="relative aspect-square rounded-xl overflow-hidden bg-gray-100">
                 <Image
                   src={product.imageUrl}
@@ -90,7 +86,6 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
                   priority
                 />
                 
-                {/* Category Badge */}
                 <span className="absolute top-4 left-4 px-3 py-1.5 text-sm font-medium bg-white/95 backdrop-blur-sm rounded-full text-gray-700 shadow-md">
                   {product.category}
                 </span>
@@ -104,7 +99,6 @@ export default function ProductModal({ product, isOpen, onClose }: ProductModalP
                 )}
               </div>
 
-              {/* Right: Details */}
               <div className="flex flex-col">
                 <div className="flex-1">
                   <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-2">

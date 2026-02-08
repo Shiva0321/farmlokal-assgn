@@ -23,7 +23,6 @@ function calculateExponentialBackoff(
   baseDelayMs: number,
   maxDelayMs: number
 ): number {
-  // Exponential backoff with jitter
   const exponentialDelay = baseDelayMs * Math.pow(2, attempt);
   const jitter = Math.random() * 1000;
   return Math.min(exponentialDelay + jitter, maxDelayMs);
@@ -39,7 +38,6 @@ export async function retryWithExponentialBackoff<T>(
 
   for (let attempt = 0; attempt <= opts.maxRetries; attempt++) {
     try {
-      // Create a timeout wrapper
       const result = await Promise.race([
         fn(),
         new Promise<never>((_, reject) =>
@@ -76,7 +74,6 @@ export async function retryWithExponentialBackoff<T>(
   throw lastError;
 }
 
-// Wrapper for axios requests with timeout
 export function withTimeout<T>(
   promise: Promise<T>,
   timeoutMs: number,
