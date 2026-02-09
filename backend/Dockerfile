@@ -45,7 +45,7 @@ USER nodejs
 EXPOSE 7291
 
 # Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=10s --start-period=180s --retries=3 \
     CMD wget --quiet --tries=1 --spider http://localhost:7291/api/health || exit 1
 
 # Start via entrypoint (auto-seeds on first boot)

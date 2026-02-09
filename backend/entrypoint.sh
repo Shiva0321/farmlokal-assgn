@@ -71,7 +71,7 @@ node -e "
   })();
 "
 
-# Check if products table has data
+# Check if products table has data (default to -1 on failure = skip seed)
 COUNT=$(node -e "
   const mysql = require('mysql2/promise');
   (async () => {
@@ -86,9 +86,11 @@ COUNT=$(node -e "
     console.log(rows[0].c);
     await conn.end();
   })();
-" 2>/dev/null || echo "0")
+" 2>/dev/null || echo "-1")
 
-if [ "$COUNT" = "0" ]; then
+if [ "$COUNT" = "-1" ]; then
+  echo "⚠️  Could not check product count — skipping seed (data may already exist)"
+elif [ "$COUNT" = "0" ]; then
   echo "🌱 No products found — seeding 1,000,000 products..."
   node dist/scripts/seed-products.js 1000000
   echo "✅ Seeding complete"
