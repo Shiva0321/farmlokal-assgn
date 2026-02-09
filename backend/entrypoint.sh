@@ -98,5 +98,22 @@ else
   echo "✅ Products already exist ($COUNT rows) — skipping seed"
 fi
 
+# Flush Redis cache to clear stale entries from previous deployments
+echo "🧹 Flushing Redis cache..."
+node -e "
+  const { createClient } = require('redis');
+  (async () => {
+    try {
+      const client = createClient({ url: 'redis://' + (process.env.REDIS_HOST || 'redis') + ':' + (process.env.REDIS_PORT || 6379) });
+      await client.connect();
+      await client.flushDb();
+      await client.quit();
+      console.log('✅ Redis cache flushed');
+    } catch (e) {
+      console.log('⚠️  Redis flush failed (non-critical):', e.message);
+    }
+  })();
+"
+
 echo "🚀 Starting server..."
 exec node dist/src/app.js
