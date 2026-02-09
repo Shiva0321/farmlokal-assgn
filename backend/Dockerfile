@@ -29,6 +29,10 @@ RUN npm ci --omit=dev
 # Copy built files
 COPY --from=builder /app/dist ./dist
 
+# Copy entrypoint script
+COPY entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh
+
 # Create non-root user and logs directory
 RUN addgroup -g 1001 -S nodejs \
     && adduser -S nodejs -u 1001 \
@@ -44,5 +48,5 @@ EXPOSE 7291
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
     CMD wget --quiet --tries=1 --spider http://localhost:7291/api/health || exit 1
 
-# Start the application
-CMD ["node", "dist/app.js"]
+# Start via entrypoint (auto-seeds on first boot)
+ENTRYPOINT ["./entrypoint.sh"]

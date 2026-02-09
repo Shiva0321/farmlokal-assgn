@@ -83,5 +83,5 @@ Desktop.ini
 .eslintcache
 .node_repl_history
 
-# Documentation
-*.md
+# Documentation (ignored drafts only)
+# *.md

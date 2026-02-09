@@ -1,11 +1,11 @@
 {
   "name": "farmlokal-backend",
   "version": "1.0.0",
-  "main": "dist/app.js",
+  "main": "dist/src/app.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/app.ts",
     "build": "tsc",
-    "start": "node dist/app.js",
+    "start": "node dist/src/app.js",
     "seed": "ts-node scripts/seed-products.ts",
     "seed:100k": "ts-node scripts/seed-products.ts 100000",
     "seed:1m": "ts-node scripts/seed-products.ts 1000000",
