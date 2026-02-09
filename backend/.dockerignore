@@ -1,0 +1,15 @@
+node_modules
+npm-debug.log
+dist
+.env
+.env.*
+*.md
+.git
+.gitignore
+.dockerignore
+Dockerfile
+docker-compose*.yml
+logs
+*.log
+scripts/load-test.js
+FarmLokal-API.postman_collection.json

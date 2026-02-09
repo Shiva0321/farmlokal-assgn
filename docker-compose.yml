@@ -1,22 +1,33 @@
-version: '3.8'
-
 services:
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     ports:
-      - "3001:3001"
+      - "7291:7291"
     environment:
       - NODE_ENV=production
-      - PORT=3001
+      - PORT=7291
       - DB_HOST=mysql
       - DB_PORT=3306
       - DB_USER=farmlokal
       - DB_PASSWORD=farmlokal_password
       - DB_NAME=farmlokal
+      - DB_CONNECTION_LIMIT=30
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=
+      - OAUTH_TOKEN_URL=http://backend:7291/api/oauth/token
+      - OAUTH_CLIENT_ID=farmlokal-client
+      - OAUTH_CLIENT_SECRET=farmlokal-secret
+      - EXTERNAL_API_A_URL=https://jsonplaceholder.typicode.com
+      - EXTERNAL_API_B_URL=http://backend:7291/api/mock/api-b
+      - RATE_LIMIT_WINDOW_MS=60000
+      - RATE_LIMIT_MAX_REQUESTS=100
+      - CACHE_TTL_PRODUCTS=300
+      - CACHE_TTL_TOKEN=3500
+      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001,http://localhost:7291,http://127.0.0.1:3000,https://farmlokal-shiva.dev.samudr.space
+      - WEBHOOK_SECRET=webhook-secret-key
     depends_on:
       mysql:
         condition: service_healthy
@@ -26,26 +37,10 @@ services:
       - farmlokal-network
     restart: unless-stopped
 
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    environment:
-      - NEXT_PUBLIC_API_URL=http://localhost:3001/api
-    depends_on:
-      - backend
-    networks:
-      - farmlokal-network
-    restart: unless-stopped
-
   mysql:
     image: mysql:8.0
-    ports:
-      - "3307:3306"  # Changed to 3307 to avoid conflict with local MySQL
     environment:
-      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_ROOT_PASSWORD=farmlokal_password
       - MYSQL_DATABASE=farmlokal
       - MYSQL_USER=farmlokal
       - MYSQL_PASSWORD=farmlokal_password
@@ -55,15 +50,14 @@ services:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 30s
     networks:
       - farmlokal-network
     restart: unless-stopped
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:

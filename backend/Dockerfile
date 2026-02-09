@@ -38,11 +38,11 @@ RUN addgroup -g 1001 -S nodejs \
 USER nodejs
 
 # Expose port
-EXPOSE 3001
+EXPOSE 7291
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD wget --quiet --tries=1 --spider http://localhost:3001/api/health || exit 1
+    CMD wget --quiet --tries=1 --spider http://localhost:7291/api/health || exit 1
 
 # Start the application
 CMD ["node", "dist/app.js"]
