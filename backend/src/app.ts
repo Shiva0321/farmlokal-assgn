@@ -114,7 +114,7 @@ const startServer = async (): Promise<void> => {
     // Initialize Database
     logger.info('Initializing database connection...');
     await initializeDatabase();
-    
+
     // Create tables if they don't exist
     await createTables();
 
@@ -142,7 +142,7 @@ const startServer = async (): Promise<void> => {
 // ==================== Graceful Shutdown ====================
 const gracefulShutdown = async (signal: string): Promise<void> => {
   logger.info(`${signal} received, shutting down gracefully...`);
-  
+
   try {
     await closeRedis();
     logger.info('Server shutdown complete');
